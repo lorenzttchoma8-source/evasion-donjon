@@ -33,6 +33,11 @@ class Labyrinthe:
                 if ligne.strip() != "":                          # on ignore les lignes vides
                     self._grille.append(list(ligne.rstrip("\n")))  # une ligne = une liste de caractères
         self._depart: tuple[int, int] = (0, 0)
+        for l in range(len(self._grille)):
+            for c in range(len(self._grille[l])):
+                if self._grille[l][c] == DEPART:
+                    self._depart = (l, c)
+                    self._grille[l][c] = VIDE
         # À COMPLÉTER : chercher la case DEPART ("H") dans la grille, mémoriser sa position
         # dans self._depart, et la remplacer par un couloir (VIDE)
 
@@ -41,22 +46,49 @@ class Labyrinthe:
 
     def get_case(self, l: int, c: int) -> str:
         """Le contenu de la case (l, c). En dehors de la grille : on fait comme si c'était un mur."""
+        if l < 0 or l >= len(self._grille) or c < 0 or c >= len(self._grille[l]):
+            return MUR
+        return self._grille[l][c]
         # À COMPLÉTER
         pass
 
     def vider_case(self, l: int, c: int) -> None:
         """La case devient un couloir (monstre vaincu, potion bue)."""
+        self._grille[l][c] = VIDE
         # À COMPLÉTER
         pass
 
     def decrire(self, position: tuple[int, int]) -> None:
         """Vue du héros, qui ne voit que immédiatement autour de sa case. Exemple d'affichage :
         Les passages possibles sont : nord, sud."""
+        l, c = position
+        passages_possibles: list[str] = []
+        for touche, (nom_direction, dl, dc) in DIRECTIONS.items():
+            if self.get_case(l + dl, c + dc) != MUR:
+                passages_possibles.append(nom_direction)    
+        print(f"Les passages possibles sont : {', '.join(passages_possibles)}.")
         # À COMPLÉTER : pour chaque touche de DIRECTIONS, regarder si la case voisine est un mur
         pass
 
     def afficher(self, position_heros: tuple[int, int]) -> None:
         """Vue du héros, en mode lumière : affichage de toute la carte, en couleur (héros @ en vert, monstres en rouge...)."""
+        l, c = position_heros
+        for li in range(len(self._grille)):
+            ligne: str = ""
+            for ci in range(len(self._grille[li])):
+                if (li, ci) == (l, c):
+                    ligne += Fore.GREEN + "@" + Style.RESET_ALL
+                elif self._grille[li][ci] == MUR:
+                    ligne += Fore.WHITE + "#" + Style.RESET_ALL
+                elif self._grille[li][ci] == SORTIE:
+                    ligne += Fore.YELLOW + "S" + Style.RESET_ALL
+                elif self._grille[li][ci] == POTION:
+                    ligne += Fore.CYAN + "P" + Style.RESET_ALL
+                elif self._grille[li][ci] in ("G", "K", "D"):
+                    ligne += Fore.RED + self._grille[li][ci] + Style.RESET_ALL
+                else:
+                    ligne += self._grille[li][ci]
+            print(ligne)
         # À COMPLÉTER. Exemple d'utilisation de colorama :
         #     print(Fore.RED + "G" + Style.RESET_ALL)       # G en rouge, puis retour à la normale
         # Astuce : construire chaque ligne dans une chaîne de caractères (str), puis l'afficher avec print.
