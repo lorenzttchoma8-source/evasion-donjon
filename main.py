@@ -21,8 +21,12 @@ def choisir_heros() -> Personnage:
     Héros conseillés : Guerrier(nom, 40, 6), Archer(nom, 40, 0.85, 15), Magicien(nom, 30, 40)."""
     choix = choisir("Votre héros : 1. Guerrier   2. Archer   3. Magicien\n> ", ["1", "2", "3"])
     nom = input("Son nom : ").strip()
-    # À COMPLÉTER
-    pass
+    if choix == "1":
+        return Guerrier(nom, 40, 6)
+    elif choix == "2":
+        return Archer(nom, 40, 0.85, 15)
+    else:
+        return Magicien(nom, 30, 40)
 
 
 def jouer(heros: Personnage, labyrinthe: Labyrinthe, lumiere: bool) -> None:
@@ -35,6 +39,24 @@ def jouer(heros: Personnage, labyrinthe: Labyrinthe, lumiere: bool) -> None:
       - si le héros est entré : il change de position ; si c'est la SORTIE -> VICTOIRE !
     Si le héros meurt : GAME OVER."""
     position = labyrinthe.get_depart()
+    while heros.est_vivant():
+        if lumiere:
+            labyrinthe.afficher(position)
+        else:
+            labyrinthe.decrire(position)
+        print(heros)
+        touche = choisir("Déplacement (z/q/s/d), x pour quitter : ", list(DIRECTIONS) + ["x"])
+        if touche == "x":
+            print("Vous quittez le jeu.")
+            return
+        dl, dc = DIRECTIONS[touche][1:]
+        nouvelle_position = (position[0] + dl, position[1] + dc)
+        if entrer_case(heros, labyrinthe, nouvelle_position):
+            position = nouvelle_position
+            if labyrinthe.get_case(*position) == SORTIE:
+                print("VICTOIRE !")
+                return
+        print("Game over !" if not heros.est_vivant() else "Vous êtes toujours vivant, mais vous n'avez pas trouvé la sortie...")
     # À COMPLÉTER
 
 

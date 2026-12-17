@@ -7,6 +7,7 @@ class Archer(Personnage):
     """Tire des flèches (10 dégâts si le tir réussit). Sans flèche : coup de dague (2 dégâts)."""
 
     def __init__(self, nom: str, pv: int, dexterite: float, fleches: int) -> None:
+        super().__init__(nom, pv)
         # À COMPLÉTER (s'inspirer du constructeur de Guerrier)
         # dexterite : probabilité de toucher, dans ]0, 1]
         self._dexterite= dexterite 
@@ -36,4 +37,4 @@ class Archer(Personnage):
     def __str__(self) -> str:
         # Exemple : "Robin (40/40 PV) [15 flèches]"  ->  super().__str__() donne déjà le début !
         # À COMPLÉTER
-        return self._fleches
+        return f"{super().__str__()} [{self._fleches} flèches]"
