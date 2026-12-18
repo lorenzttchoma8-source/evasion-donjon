@@ -87,3 +87,12 @@ print("OK : test_labyrinthe réussi !")
 #     print("KO")
 
 print("Fin des tests. Se sont-ils tous bien passés ???")
+
+
+
+
+# Question point 7 : niveau 2
+# Que se passe-t-il en le lançant plusieurs fois ?
+# Les dégâts du monstre sont aléatoires, donc le nombre de PV perdus par le héros peut varier d'une partie à l'autre.
+# Pourquoi ?
+# L'agent choisit le chemin le plus court, mais ce n'est pas forcément le chemin le plus sûr. Il peut donc rencontrer des monstres qui infligent des dégâts aléatoires, ce qui entraîne une variation du nombre de PV perdus par le héros à chaque partie.
