@@ -5,8 +5,7 @@ from personnage import Personnage
 from guerrier import Guerrier
 from monstre import BESTIAIRE, creer_monstre
 from labyrinthe import Labyrinthe, MUR, POTION
-from magicien import Magicien
-from archer import Archer
+
 
 def combat(heros: Personnage, monstre: Personnage) -> bool:
     """Combat automatique au tour par tour : le héros frappe, puis le monstre riposte
@@ -15,7 +14,6 @@ def combat(heros: Personnage, monstre: Personnage) -> bool:
     Pour un Guerrier, affichez le calcul de l'armure, par exemple :
         Gobelin inflige 3 dégâts - 2 bloqués par l'armure = 1 PV perdus -> Conan (39/40 PV)
     (isinstance(heros, Guerrier) dit si le héros est un Guerrier ; get_armure() donne son armure)."""
-    print(f"*** {heros} affronte {monstre} ! ***")
     while heros.get_pv()>0 and monstre.get_pv()>0 :
         Res=False
         degats=heros.attaquer()
@@ -33,8 +31,6 @@ def combat(heros: Personnage, monstre: Personnage) -> bool:
               
 
 
-    
-
 
 def entrer_case(heros: Personnage, labyrinthe: Labyrinthe, position: tuple[int, int]) -> bool:
     """Le héros veut entrer dans la case `position`. Applique les règles et retourne True
@@ -45,11 +41,10 @@ def entrer_case(heros: Personnage, labyrinthe: Labyrinthe, position: tuple[int, 
     - sinon (couloir, sortie) : il entre."""
     l, c = position
     case = labyrinthe.get_case(l, c)
-    def entrer_case(heros: Personnage, labyrinthe: Labyrinthe, position: tuple[int, int]) -> bool:
-      res=False
-      if case == MUR:
+    res=False
+    if case == MUR:
         print("Aïe, un mur !")
-      elif case in BESTIAIRE:
+    elif case in BESTIAIRE:
         monstre = creer_monstre(case)
         resultat = combat(heros, monstre)
         if resultat == True:   # Si le héros gagne le combat
@@ -57,12 +52,14 @@ def entrer_case(heros: Personnage, labyrinthe: Labyrinthe, position: tuple[int, 
             res=True
         else:
             res=False
-      elif case == POTION:
+    elif case == POTION:
         heros.boire_potion()
         labyrinthe.vider_case(l, c)
         res= True
 
-      else:        # CAS 4 : La case est un couloir ou une sortie
+    else:        # CAS 4 : La case est un couloir ou une sortie
         res= True
-      return res
+    return res
    
+
+
