@@ -94,9 +94,17 @@ class Labyrinthe:
         # Astuce : construire chaque ligne dans une chaîne de caractères (str), puis l'afficher avec print.
         pass
 
-    # ---------------- Jalon 2 ----------------
+   
 
     def voisins(self, position: tuple[int, int]) -> list[tuple[int, int]]:
-        """Les cases voisines (nord, sud, ouest, est) qui ne sont pas des murs."""
-        # À COMPLÉTER au jalon 2
-        pass
+        """Retourne les cases voisines (nord, sud, ouest, est) qui ne sont pas des murs."""
+        l, c = position
+        resultat = []
+        for _, dl, dc in DIRECTIONS.values():
+            nl, nc = l + dl, c + dc
+            if 0 <= nl < len(self._grille) and 0 <= nc < len(self._grille[0]):
+                if self._grille[nl][nc] != MUR:
+                    resultat.append((nl, nc))
+        return resultat
+      
+        
