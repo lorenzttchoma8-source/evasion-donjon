@@ -70,7 +70,45 @@ Outil(s) d'IA utilisé(s) : Gemini (dans le navigateur)
 - Ce que l'IA nous a fait gagner : Diagnostic rapide des erreurs de chemins d'accès liés aux dossiers imbriqués GitHub Desktop, validation pas à pas de `labyrinthe.py` et `main.py`, et correction immédiate du bug d'héritage dans `archer.py`.
 - Ce qu'elle a mal fait / ce qu'on a dû corriger : Il a fallu vérifier manuellement la cohérence entre les deux dossiers imbriqués (`evasion-donjon\evasion-donjon`) et harmoniser les paramètres entre nos fichiers et ceux du coéquipier (`jeu.py`).
 
+
+## Entrée 6 - 2026-12-18 - Étape 6 : Calcul du risque et évitement dans agent.py (auteur : B)
+
+- **Objectif** : Implémenter `a_eviter` dans `construire_arbre()` et `plus_court_chemin()`, ainsi que `pertes_au_pire()` et `pv_au_pire()` dans `agent.py`.
+- **Prompt** (copier le prompt exact) : okk on passe a l'etape 6 / comment j'exclus les cases de a_eviter
+- **Résultat** : Code complet des 3 méthodes avec prise en compte de `a_eviter`, calcul du nombre de tours avec `math.ceil`, prise en compte de l'armure (`max(0, degats_max - armure)`) et simulation des potions (`+15` PV plafonnés à `pv_max`).
+- **Gardé / rejeté** : Gardé la logique de `a_eviter` et des calculs au pire. Corrigé la boucle infinie due à l'oubli du passage de `a_eviter` à `construire_arbre(a_eviter)` et à la condition `and voisin not in a_eviter`.
+- **Vérifié** : Lancement de `python main.py` (choix 4) : l'agent détecte et évite correctement la ligne droite avec les 4 Dragons sur le niveau 2.
+- **Appris** : Dans un parcours en largeur (BFS), il suffit d'exclure une liste de cases (`voisin not in a_eviter`) pour les traiter exactement comme des murs.
+
+---
+
+## Entrée 7 - 2026-12-18 - Débogage de labyrinthe.py, noeud.py, monstre.py et inversion du chemin (auteur : B)
+
+- **Objectif** : Résoudre les erreurs d'exécution lors du test du choix 4 (`TypeError`, `AttributeError`, `IndentationError`) et corriger le sens du chemin retourné.
+- **Prompt** (copier le prompt exact) : [Messages d'erreur Python copiés-collés depuis le terminal] / voici mon message d'erreur comment le resoudre
+- **Résultat** :
+  - Complétion de `voisins()` dans `labyrinthe.py` et des méthodes de `Noeud` (`get_parent`, `get_enfants`, `ajouter_enfant`, `profondeur`) dans `noeud.py`.
+  - Ajout de `super().__init__(nom, pv)` manquant dans `monstre.py` pour corriger `AttributeError: 'Monstre' object has no attribute '_pv'`.
+  - Correction du sens du chemin dans `plus_court_chemin()` en remplaçant `append` par `chemin.insert(0, courant.get_position())`.
+  - Correction des erreurs d'indentation dans `agent.py` et `labyrinthe.py`.
+- **Gardé / rejeté** : Gardé l'ensemble des corrections.
+- **Vérifié** : Test avec `python main.py` (choix 4, niveau 2) : Conan part bien de `(1, 1)` vers `(1, 21)`, évite les Dragons et atteint la sortie (`VICTOIRE !`).
+- **Appris** : Remonter de parent en parent depuis la sortie construit le chemin à l'envers ; il faut insérer en début de liste (`insert(0, ...)`) pour partir du départ.
+
+---
+
+## Entrée 8 - 2026-12-18 - Finalisation de jeu.py (combat et entrer_case) (auteur : B)
+
+- **Objectif** : Compléter `combat()` et `entrer_case()` dans `jeu.py` pour que les combats (avec calcul d'armure) et les potions soient bien appliqués pendant le déplacement.
+- **Prompt** (copier le prompt exact) : Aide moi à faire le code dans jeu [suivi du squelette de jeu.py]
+- **Résultat** : Implémentation complète de `combat()` (tour par tour, affichage du blocage d'armure pour un `Guerrier`) et de `entrer_case()` (gestion des murs, des monstres dans `BESTIAIRE` et des potions `+15` PV).
+- **Gardé / rejeté** : Gardé la structure respectant exactement les docstrings de `jeu.py`.
+- **Vérifié** : Test des choix 3 et 4 sur le niveau 2 via `python main.py` : les combats s'affichent et Conan perd bien des PV contre les Gobelins tout en gagnant par le chemin sûr.
+- **Appris** : Toujours vérifier que les règles du jeu (`entrer_case` / `combat`) sont bien actives, sinon l'agent peut arriver à la sortie avec `40/40 PV` sans que les combats ne se déclenchent réellement.
+
+---
+
 ## Bilan du jalon 2 (fin du TD15-16)
 
-- Ce que l'IA nous a fait gagner :
-- Ce qu'elle a mal fait / ce qu'on a dû corriger :
+- **Ce que l'IA nous a fait gagner** : Implémentation rapide de la logique BFS avec évitement (`a_eviter`), diagnostic immédiat des erreurs `TypeError`/`AttributeError` (méthodes vides, `super().__init__` manquant dans `monstre.py`), correction du sens du chemin (`insert(0, ...)`) et finalisation de `jeu.py`.
+- **Ce qu'elle a mal fait / ce qu'on a dû corriger** : Des erreurs d'indentation ont dû être corrigées manuellement lors du copier-coller, et nous avons dû vérifier le comportement réel en jeu (chemin à l'envers puis Conan arrivant avec 40/40 PV car `jeu.py` n'était pas encore complété) avant de valider.
