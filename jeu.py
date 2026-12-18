@@ -5,8 +5,7 @@ from personnage import Personnage
 from guerrier import Guerrier
 from monstre import BESTIAIRE, creer_monstre
 from labyrinthe import Labyrinthe, MUR, POTION
-from magicien import Magicien
-from archer import Archer
+
 
 def combat(heros: Personnage, monstre: Personnage) -> bool:
     """Combat automatique au tour par tour : le héros frappe, puis le monstre riposte
@@ -16,24 +15,29 @@ def combat(heros: Personnage, monstre: Personnage) -> bool:
         Gobelin inflige 3 dégâts - 2 bloqués par l'armure = 1 PV perdus -> Conan (39/40 PV)
     (isinstance(heros, Guerrier) dit si le héros est un Guerrier ; get_armure() donne son armure)."""
     print(f"*** {heros} affronte {monstre} ! ***")
-    while heros.get_pv()>0 and monstre.get_pv()>0 :
-        Res=False
-        degats=heros.attaquer()
-        print(degats)
-        monstre.subir_degats(degats)
-        if monstre.get_pv()==0:
-            Res=True
+    while heros.est_vivant() and monstre.est_vivant():
+        # Le héros frappe en premier
+        degats_heros = heros.attaquer(monstre)
+        print(f"  {heros.get_nom()} inflige {degats_heros} dégâts -> {monstre}")
+        if not monstre.est_vivant():
+            print(f"  {monstre.get_nom()} est vaincu !")
+            return True
+
+        # Le monstre riposte
+        pv_avant = heros.get_pv()
+        degats_bruts = monstre.attaquer(heros)
+        pv_perdus = pv_avant - heros.get_pv()
+        if isinstance(heros, Guerrier):
+            bloques = heros.get_armure()
+            print(
+                f"  {monstre.get_nom()} inflige {degats_bruts} dégâts - {bloques} bloqués par l'armure "
+                f"= {pv_perdus} PV perdus -> {heros}"
+            )
         else:
-            Degats_monstre=monstre.attaquer()
-            print(Degats_monstre )
-            heros.subir_degats(Degats_monstre)
-            if isinstance(heros, Guerrier):
-                print(heros.get_armure())
-    return Res
-              
+            print(f"  {monstre.get_nom()} inflige {pv_perdus} dégâts -> {heros}")
+        time.sleep(0.1)
 
-
-    
+    return heros.est_vivant()
 
 
 def entrer_case(heros: Personnage, labyrinthe: Labyrinthe, position: tuple[int, int]) -> bool:
@@ -45,24 +49,23 @@ def entrer_case(heros: Personnage, labyrinthe: Labyrinthe, position: tuple[int, 
     - sinon (couloir, sortie) : il entre."""
     l, c = position
     case = labyrinthe.get_case(l, c)
-    def entrer_case(heros: Personnage, labyrinthe: Labyrinthe, position: tuple[int, int]) -> bool:
-      res=False
-      if case == MUR:
-        print("Aïe, un mur !")
-      elif case in BESTIAIRE:
-        monstre = creer_monstre(case)
-        resultat = combat(heros, monstre)
-        if resultat == True:   # Si le héros gagne le combat
-            labyrinthe.vider_case(l, c)
-            res=True
-        else:
-            res=False
-      elif case == POTION:
-        heros.boire_potion()
-        labyrinthe.vider_case(l, c)
-        res= True
 
-      else:        # CAS 4 : La case est un couloir ou une sortie
-        res= True
-      return res
-   
+    if case == MUR:
+        print("Aïe, un mur !")
+        return False
+
+    if case in BESTIAIRE:
+        monstre = creer_monstre(case)
+        if combat(heros, monstre):
+            labyrinthe.vider_case(l, c)
+            return True
+        return False
+
+    if case == POTION:
+        heros.soigner(15)
+        print(f"{heros.get_nom()} boit une potion (+15 PV) -> {heros}")
+        labyrinthe.vider_case(l, c)
+        return True
+
+    return True
+

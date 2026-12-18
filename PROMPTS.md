@@ -24,7 +24,7 @@ Outil(s) d'IA utilisé(s) : Gemini (dans le navigateur)
 ## Entrée 2 - 2026-12-11 - Étape 2 : Classe Labyrinthe et tests (auteur : B)
 
 - **Objectif** : Implémenter les méthodes de `labyrinthe.py` (`get_case`, `vider_case`, `decrire`, `afficher`) et diagnostiquer l'erreur `FileNotFoundError` lors du lancement de `tests.py`.
-- **Prompt** (copier le prompt exact) :
+- **Prompt** (copier le prompt exact) : Aide-moi à implémenter les méthodes get_case, vider_case, decrire et afficher dans labyrinthe.py, puis à vérifier leur fonctionnement avec tests.py.
 - **Résultat** : Identification du problème de dossiers imbriqués GitHub Desktop (`evasion-donjon\evasion-donjon`) expliquant pourquoi le terminal ne trouvait pas le dossier `niveaux/` et pourquoi les tests affichaient `KO` sur la copie squelette.
 - **Gardé / rejeté** : Gardé la procédure pour ouvrir le terminal intégré au bon endroit (`Open in Integrated Terminal` / `exit`) et vérifier les fichiers avec `dir niveaux`.
 - **Vérifié** : Vérification des chemins dans le terminal PowerShell (`dir niveaux` et exécution de `python tests.py`).
@@ -46,7 +46,7 @@ Outil(s) d'IA utilisé(s) : Gemini (dans le navigateur)
 ## Entrée 4 - 2026-12-15 - Étape 4 : Boucle de jeu dans main.py (auteur : B)
 
 - **Objectif** : Compléter les fonctions `choisir_heros()` et `jouer()` dans `main.py` pour faire fonctionner le menu et la boucle de jeu du Jalon 1.
-- **Prompt** (copier le prompt exact) :
+- **Prompt** (copier le prompt exact) : okk, bon jarrive pas  afaire les tests, je ne comprends pas ce problème. Il va falloir que je me resoud, mais pour le moment je vais avancer sur letape 4, mon coéquipier fait la 3
 - **Résultat** : Validation de la logique de sélection du héros (`if/elif/else`) et de la boucle de jeu (`while heros.est_vivant()`), avec ajout de la ligne `print("GAME OVER !")` après la boucle.
 - **Gardé / rejeté** : Gardé mon implémentation (`DIRECTIONS[touche][1:]`, `labyrinthe.get_case(*position)`) et ajouté `print("GAME OVER !")` en fin de fonction.
 - **Vérifié** : Exécution de `python main.py` dans le terminal et test du menu (mode, niveau, héros).
@@ -57,7 +57,7 @@ Outil(s) d'IA utilisé(s) : Gemini (dans le navigateur)
 ## Entrée 5 - 2026-12-15 - Correction du bug d'héritage dans archer.py (auteur : B)
 
 - **Objectif** : Corriger l'erreur `AttributeError: 'Archer' object has no attribute '_pv'` apparue lors du test de `main.py` avec un Archer.
-- **Prompt** (copier le prompt exact) :
+- **Prompt** (copier le prompt exact) : Je lui ai mis le message d'erreur après avoir lancer le programme
 - **Résultat** : Identification de deux bugs dans `archer.py` : l'appel à `super().__init__(nom, pv)` manquant dans `__init__`, et `__str__` qui retournait un `int` (`self._fleches`) au lieu d'une chaîne formatée.
 - **Gardé / rejeté** : Gardé la correction complète (`super().__init__(nom, pv)`, `self._fleches -= 1` factorisé et `return f"{super().__str__()} [{self._fleches} flèches]"`).
 - **Vérifié** : Relance de `python main.py` en choisissant l'Archer : le jeu se lance et affiche le héros sans erreur.
