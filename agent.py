@@ -14,16 +14,17 @@ class Agent:
         self._heros: Guerrier = heros
         self._labyrinthe: Labyrinthe = labyrinthe
 
-    def construire_arbre(self) -> Noeud:
+    def construire_arbre(self, a_eviter: list[tuple[int, int]] | None = None) -> Noeud:
         """Construit l'arbre des chemins, niveau par niveau, à partir du départ (la racine).
         Chaque case n'apparaît qu'UNE fois dans l'arbre (voir le pseudo-code dans le sujet).
         Étape 6 : les cases dont le symbole est dans `eviter` sont traitées comme des murs."""
+        if a_eviter is None:              # 1. si rien n'est passé, liste vide
+            a_eviter = []
         racine = Noeud(self._labyrinthe.get_depart())
         deja_dans_arbre: list[tuple[int, int]] = [racine.get_position()]
         file: list[Noeud] = [racine]          # la file du TD9-10 : enfiler = append, défiler = pop(0)
-        def construire_arbre(self) -> Noeud:
-            # Tant que la file n'est pas vide
-            while len(file) > 0:
+         # Tant que la file n'est pas vide
+        while len(file) > 0:
                # Défiler le premier noeud
                noeud = file.pop(0)
                # Récupérer la position du noeud
@@ -46,18 +47,18 @@ class Agent:
                  # Retourner la racine
         return racine
                    
+        
+                   
 
     def chercher_sortie(self, racine: Noeud) -> Noeud | None:
         """Parcours en largeur de l'arbre, comme affichage_largeur() au TD9-10, mais au lieu d'afficher
         chaque nœud, on s'arrête au premier nœud qui est sur la SORTIE et on le retourne.
         None si la sortie n'est pas dans l'arbre."""
-        def chercher_sortie(self, racine: Noeud) -> Noeud | None:
-
-            # Initialiser la file avec la racine
-            file = [racine]
+         # Initialiser la file avec la racine
+        file = [racine]
 
             # Tant qu'il reste des noeuds à étudier
-            while len(file) > 0:
+        while len(file) > 0:
 
                 # Retirer le premier noeud
                 noeud = file.pop(0)
@@ -76,11 +77,12 @@ class Agent:
         # Si aucune sortie n'a été trouvée
         return None
          
+        
 
-    def plus_court_chemin(self) -> list[tuple[int, int]]:
+    def plus_court_chemin(self, a_eviter: list[tuple[int, int]] | None = None) -> list[tuple[int, int]]:
         """Construit l'arbre, cherche le nœud de la sortie, puis remonte de parent en parent
         jusqu'à la racine. Retourne la liste des positions, du départ à la sortie ([] si pas de chemin)."""
-        # Construire l'arbre du labyrinthe
+         # Construire l'arbre du labyrinthe
         racine = self.construire_arbre()
         # Chercher le noeud correspondant à la sortie
         noeud = self.chercher_sortie(racine)
@@ -97,12 +99,12 @@ class Agent:
         chemin.reverse()
         return chemin
         
+        
 
     def suivre(self, chemin: list[tuple[int, int]], pause: float = 0.2) -> None:
         """Joue le chemin pour de vrai, case par case, avec entrer_case() (les mêmes règles que le joueur),
         en affichant toute la carte à chaque pas (time.sleep(pause) pour avoir le temps de voir).
         S'arrête si le héros meurt ou atteint la sortie."""
-        # Parcourir le chemin sans la case de départ
         for position in chemin[1:]:
 
             # Essayer d'entrer dans la case
@@ -124,8 +126,9 @@ class Agent:
                 print("Sortie atteinte !")
             return True
         
+        
 
-    # ---------------- Étape 6 : le chemin sûr ----------------
+    #---------------- Étape 6 : le chemin sûr ----------------
 
     def pertes_au_pire(self, symbole: str) -> int:
         """PV perdus par le guerrier contre ce monstre si le monstre frappe toujours au maximum.
@@ -133,6 +136,9 @@ class Agent:
         donc le monstre riposte (tours - 1) fois, de (degats_max - armure) à chaque fois (jamais négatif).
         Exemple : contre un Dragon -> 35."""
         monstre = creer_monstre(symbole)
+        tours = math.ceil(monstre.get_pv() / self._heros.get_force())
+        degats_par_coup = max(monstre.get_degats_max() - self._heros.get_armure(), 0)
+        return (tours - 1) * degats_par_coup
         # À COMPLÉTER
         pass
 
@@ -140,5 +146,16 @@ class Agent:
         """PV restants à la sortie si on suit ce chemin « au pire » :
         un monstre enlève ses pertes au pire, une potion rend 15 PV (sans dépasser le maximum).
         Retourne 0 si le guerrier meurt en route."""
+        pv = self._heros.get_pv()
+        pv_max = self._heros.get_pv_max()
+        for pos in chemin[1:]:  # on saute la première case (le départ
+            symbole = self._labyrinthe.get_case(*pos)
+            if symbole in BESTIAIRE:
+                pv -= self.pertes_au_pire(symbole)
+                if pv <= 0:
+                    return 0    
+            elif symbole == POTION:
+                pv = min(pv + 15, pv_max)
+        return pv
         # À COMPLÉTER
         pass
