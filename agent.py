@@ -21,28 +21,109 @@ class Agent:
         racine = Noeud(self._labyrinthe.get_depart())
         deja_dans_arbre: list[tuple[int, int]] = [racine.get_position()]
         file: list[Noeud] = [racine]          # la file du TD9-10 : enfiler = append, défiler = pop(0)
-        # À COMPLÉTER
+        def construire_arbre(self) -> Noeud:
+            # Tant que la file n'est pas vide
+            while len(file) > 0:
+               # Défiler le premier noeud
+               noeud = file.pop(0)
+               # Récupérer la position du noeud
+               position = noeud.get_position()
+               # Récupérer les voisins de cette position
+               voisins = self._labyrinthe.voisins(position)
+               # Pour chaque voisin
+               for voi in voisins:
+                # Si le voisin n'est pas déjà dans l'arbre
+                if voi not in deja_dans_arbre:
+                    # Créer l'enfant en précisant son parent
+                    enfant = Noeud(voi, parent=noeud)
+                    # Ajouter l'enfant aux enfants du noeud
+                    noeud.ajouter_enfant(enfant)
+                    # Mémoriser la position du voisin
+                    deja_dans_arbre.append(voisins)
+                    # Enfiler l'enfant
+                    file.append(enfant)
+
+                 # Retourner la racine
         return racine
+                   
 
     def chercher_sortie(self, racine: Noeud) -> Noeud | None:
         """Parcours en largeur de l'arbre, comme affichage_largeur() au TD9-10, mais au lieu d'afficher
         chaque nœud, on s'arrête au premier nœud qui est sur la SORTIE et on le retourne.
         None si la sortie n'est pas dans l'arbre."""
-        # À COMPLÉTER
-        pass
+        def chercher_sortie(self, racine: Noeud) -> Noeud | None:
+
+            # Initialiser la file avec la racine
+            file = [racine]
+
+            # Tant qu'il reste des noeuds à étudier
+            while len(file) > 0:
+
+                # Retirer le premier noeud
+                noeud = file.pop(0)
+
+                # Récupérer ses coordonnées
+                l, c = noeud.get_position()
+
+                # Vérifier si la case correspond à la sortie
+                if self._labyrinthe.get_case(l, c) == SORTIE:
+                    return noeud
+
+                # Ajouter les enfants du noeud dans la file
+                for enfant in noeud.get_enfants():
+                    file.append(enfant)
+
+        # Si aucune sortie n'a été trouvée
+        return None
+         
 
     def plus_court_chemin(self) -> list[tuple[int, int]]:
         """Construit l'arbre, cherche le nœud de la sortie, puis remonte de parent en parent
         jusqu'à la racine. Retourne la liste des positions, du départ à la sortie ([] si pas de chemin)."""
-        # À COMPLÉTER
-        return []
+        # Construire l'arbre du labyrinthe
+        racine = self.construire_arbre()
+        # Chercher le noeud correspondant à la sortie
+        noeud = self.chercher_sortie(racine)
+        
+        # Créer une liste vide pour stocker le chemin
+        chemin= []
+        # Remonter de parent en parent
+        while noeud != None:
+             # Ajouter la position du noeud au chemin
+            chemin.append(noeud.get_position())
+            # Passer au parent du noeud
+            noeud = noeud.get_parent()
+        # Inverser le chemin
+        chemin.reverse()
+        return chemin
+        
 
     def suivre(self, chemin: list[tuple[int, int]], pause: float = 0.2) -> None:
         """Joue le chemin pour de vrai, case par case, avec entrer_case() (les mêmes règles que le joueur),
         en affichant toute la carte à chaque pas (time.sleep(pause) pour avoir le temps de voir).
         S'arrête si le héros meurt ou atteint la sortie."""
-        # À COMPLÉTER
-        pass
+        # Parcourir le chemin sans la case de départ
+        for position in chemin[1:]:
+
+            # Essayer d'entrer dans la case
+            entrer_case(self._heros,self._labyrinthe,position)
+            # Vérifier si le héros est mort
+            if self._heros.get_pv() == 0:
+                return False
+            # Actualiser la position du héros
+            self._position = position
+           
+            self._labyrinthe.afficher(self._position)
+            
+            time.sleep(pause)
+          
+            # Récupérer les coordonnées
+            l, c = position
+            # Vérifier si le héros a atteint la sortie
+            if self._labyrinthe.get_case(l, c) == SORTIE:
+                print("Sortie atteinte !")
+            return True
+        
 
     # ---------------- Étape 6 : le chemin sûr ----------------
 
