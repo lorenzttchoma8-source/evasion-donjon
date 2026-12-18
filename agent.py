@@ -18,20 +18,20 @@ class Agent:
         """Construit l'arbre des chemins, niveau par niveau, à partir du départ (la racine).
         Chaque case n'apparaît qu'UNE fois dans l'arbre (voir le pseudo-code dans le sujet).
         Étape 6 : les cases dont le symbole est dans `eviter` sont traitées comme des murs."""
-        if a_eviter is None:
+        if a_eviter is None:              # 1. si rien n'est passé, liste vide
             a_eviter = []
         racine = Noeud(self._labyrinthe.get_depart())
         deja_dans_arbre: list[tuple[int, int]] = [racine.get_position()]
-        file: list[Noeud] = [racine]          # la file du TD9-10 : enfiler = append, défiler = pop(0)
+        file: list[Noeud] = [racine]
         while file:
             noeud = file.pop(0)
             for voisin in self._labyrinthe.voisins(noeud.get_position()):
-                if voisin not in deja_dans_arbre:
-                    enfant = Noeud(voisin, noeud)
+                # 2. c'est ici qu'on exclut les cases de a_eviter :
+                if voisin not in deja_dans_arbre and voisin not in a_eviter:
+                    enfant = Noeud(voisin, parent=noeud)
                     noeud.ajouter_enfant(enfant)
                     deja_dans_arbre.append(voisin)
-                    file.append(enfant) 
-        # À COMPLÉTER
+                    file.append(enfant)
         return racine
 
     def chercher_sortie(self, racine: Noeud) -> Noeud | None:
@@ -52,14 +52,14 @@ class Agent:
     def plus_court_chemin(self, a_eviter: list[tuple[int, int]] | None = None) -> list[tuple[int, int]]:
         """Construit l'arbre, cherche le nœud de la sortie, puis remonte de parent en parent
         jusqu'à la racine. Retourne la liste des positions, du départ à la sortie ([] si pas de chemin)."""
-        racine = self.construire_arbre()
+        racine = self.construire_arbre(a_eviter)
         noeud_sortie = self.chercher_sortie(racine)
         if noeud_sortie is None:
             return []
         chemin: list[tuple[int, int]] = []
         courant: Noeud | None = noeud_sortie
         while courant is not None:
-            chemin.append(courant.get_position())
+            chemin.insert(0, courant.get_position())
             courant = courant.get_parent()
         assert len(chemin) - 1 == noeud_sortie.profondeur()
         return chemin
