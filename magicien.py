@@ -5,6 +5,7 @@ class Magicien(Personnage):
     """Lance une boule de feu (12 dégâts, coûte 5 de mana). Sans assez de mana : coup de bâton (2 dégâts)."""
 
     def __init__(self, nom: str, pv: int, mana: int) -> None:
+        super().__init__(nom, pv)
         # À COMPLÉTER : attributs _mana et _mana_max (le mana de départ est aussi le maximum)
         self._mana=mana
         self._mana_max=mana
@@ -25,5 +26,5 @@ class Magicien(Personnage):
         
 
     def __str__(self) -> str:
-        return self._mana
+        return f"{super().__str__()} [{self._mana}/{self._mana_max} mana]"
         
